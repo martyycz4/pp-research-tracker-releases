@@ -1,0 +1,37 @@
+# Týdenní aktualizace Superinvestorů. Běží ve VEŘEJNÉM repozitáři pp-research-tracker-releases
+# (tam je to .github/workflows/investors.yml), do toho soukromého se jen ukládá jeho předloha.
+# Kontakt pro SEC je v tajné hodnotě SEC_CONTACT, nikdy ne v kódu.
+name: Superinvestori
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # každé pondělí
+    - cron: "47 6 15-20 2,5,8,11 *" # kolem termínu 13F reportů (polovina února, května, srpna a listopadu) denně
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: investors
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Stáhnout 13F reporty ze SEC
+        working-directory: investors
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+        run: node scripts/build-investors.mjs
+      - name: Uložit data
+        run: |
+          date -u +%F > investors/last-run.txt
+          git config user.name "investors-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add investors
+          git commit -m "Superinvestori: aktualizace $(date -u +%F)" || exit 0
+          git push
