@@ -17,7 +17,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(HERE, "../src/data/superinvestors.json");
 const MAP_FILE = resolve(HERE, "data/cusip-map.json");
 
-const CONTACT = process.env.SEC_CONTACT;
+// Bez neviditelných znaků (BOM z PowerShellu by rozbil hlavičku požadavku).
+const CONTACT = (process.env.SEC_CONTACT ?? "").replace(/\uFEFF/g, "").trim();
 if (!CONTACT) {
   console.error("Chybí SEC_CONTACT: SEC vyžaduje kontakt (e-mail) v hlavičce stahování.\nPříklad: SEC_CONTACT=tvuj@email.cz node scripts/build-investors.mjs");
   process.exit(1);
